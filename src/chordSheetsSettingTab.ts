@@ -201,6 +201,18 @@ export class ChordSheetsSettingTab extends PluginSettingTab {
 				}));
 
 		new Setting(containerEl)
+			.setName('Columns in reading mode')
+			.setDesc('Split each chord block into this many columns in reading mode. Sections are kept whole, so a column break never falls inside a section.')
+			.addDropdown(dropdown => dropdown
+				.addOptions({"1": "1 column", "2": "2 columns", "3": "3 columns", "4": "4 columns"})
+				.setValue(String(this.plugin.settings.readingModeColumns))
+				.onChange(async (value: string) => {
+					this.plugin.settings.readingModeColumns = Number(value);
+					await this.plugin.saveSettings();
+					this.plugin.applyNewSettingsToEditors();
+				}));
+
+		new Setting(containerEl)
 			.setName('Show chord definitions in reading mode')
 			.setDesc('Show the bracketed definitions of custom chords, like [x02210].')
 			.addToggle(toggle => toggle

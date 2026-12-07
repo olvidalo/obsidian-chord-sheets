@@ -503,6 +503,7 @@ code.chord-sheet-chord-block-preview {
 }
 
 code.chord-sheet-chord-block-preview > .chord-sheet-section-header,
+code.chord-sheet-chord-block-preview > .chord-sheet-section-group > .chord-sheet-section-header,
 .cm-s-obsidian .HyperMD-codeblock.chord-sheet-section-header {
 	font-size: var(--section-header-font-size, var(--code-size));
 }
@@ -1067,4 +1068,17 @@ svg.enharmonic-toggle {
 
 .markdown-preview-view div.chord-sheet-inline-over-lyrics .chord-sheet-inline-chord-bracket {
 	display: none;
+}
+
+/* Reading-mode columns: each section group is one unbreakable column item */
+code.chord-sheet-chord-block-preview.chord-sheet-multicolumn {
+	display: block;
+	/* the width hint lets the browser drop columns when the pane is narrow */
+	columns: var(--chord-sheet-column-count, 2) 20ch;
+	column-gap: var(--chord-sheet-column-gap, 2em);
+}
+
+.chord-sheet-section-group {
+	display: block;
+	break-inside: avoid;
 }

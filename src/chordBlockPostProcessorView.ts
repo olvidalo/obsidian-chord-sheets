@@ -41,7 +41,8 @@ export class ChordBlockPostProcessorView extends MarkdownRenderChild {
 			highlightSectionHeaders,
 			highlightRhythmMarkers,
 			showLineMarkersInReadingMode,
-			showChordDefinitionsInReadingMode
+			showChordDefinitionsInReadingMode,
+			readingModeColumns
 		} = this.settings;
 
 		if (this.containerEl.children.length > 0) {
@@ -52,13 +53,33 @@ export class ChordBlockPostProcessorView extends MarkdownRenderChild {
 		this.containerEl.toggleClass("chord-sheet-hide-chord-definitions", !showChordDefinitionsInReadingMode);
 		const codeEl = this.containerEl.createEl("code", {cls: "chord-sheet-chord-block-preview"});
 
-		const chordTokens: ChordToken[] = [];
 		const lines = this.source.split("\n");
+
+		const columns = Math.min(4, Math.max(1, Math.round(readingModeColumns || 1)));
+		// Without any section header there is nothing to break on, and a single
+		// unbreakable group would keep everything in the first column.
+		const useColumns = columns > 1 && lines.some(line =>
+			tokenizeLine(line, 0, chordLineMarker, textLineMarker).tokens.some(isHeaderToken));
+		if (useColumns) {
+			codeEl.addClass("chord-sheet-multicolumn");
+			codeEl.setCssProps({"--chord-sheet-column-count": String(columns)});
+		}
+		let sectionGroupEl: HTMLElement | null = null;
+
+		const chordTokens: ChordToken[] = [];
 		let currentIndex = 0;
 		for (const line of lines) {
 			const tokenizedLine = tokenizeLine(line, currentIndex, chordLineMarker, textLineMarker);
 
-			const lineDiv = codeEl.createDiv({
+			if (useColumns) {
+				// a new section starts a new group, so columns break only between sections
+				const startsSection = tokenizedLine.tokens.some(isHeaderToken);
+				if (!sectionGroupEl || startsSection) {
+					sectionGroupEl = codeEl.createDiv({cls: "chord-sheet-section-group"});
+				}
+			}
+
+			const lineDiv = (sectionGroupEl ?? codeEl).createDiv({
 				cls: "chord-sheet-chord-line"
 			});
 
