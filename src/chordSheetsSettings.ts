@@ -30,6 +30,7 @@ export interface ChordSheetsSettings {
 	displayInlineChordsOverLyrics: boolean;
 	showLineMarkersInReadingMode: boolean;
 	showChordDefinitionsInReadingMode: boolean;
+	readingModeColumns: number;
 }
 
 export const DEFAULT_SETTINGS: ChordSheetsSettings = {
@@ -53,5 +54,6 @@ export const DEFAULT_SETTINGS: ChordSheetsSettings = {
 	highlightRhythmMarkers: true,
 	displayInlineChordsOverLyrics: false,
 	showLineMarkersInReadingMode: false,
-	showChordDefinitionsInReadingMode: true
+	showChordDefinitionsInReadingMode: true,
+	readingModeColumns: 1
 };
